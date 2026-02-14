@@ -1,0 +1,19 @@
+{
+	"name": "InSuperposition",
+	"owner": {
+		"name": "Forrest Galloway",
+		"email": "f.galloway@gmail.com",
+		"url": "https://github.com/InSuperposition"
+	},
+	"metadata": {
+		"description": "A marketplace of skill sets",
+		"version": "0.0.1",
+		"homepage": "https://github.com/InSuperposition/claude_skill"
+	},
+	"plugins": [
+		{
+			"name": "session-optimizer",
+			"source": "./session-optimizer"
+		}
+	]
+}
