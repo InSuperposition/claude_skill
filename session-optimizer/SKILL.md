@@ -69,7 +69,8 @@ Ranked by impact (highest first):
 7. **Use scratchpad files** — Offload plans, progress, and decisions to `plan.md` / `progress.md` instead of keeping them in conversation history.
 
 > **Deep dive:** See `spec/CONTEXT-MANAGEMENT.md` for auto-compaction mechanics, subagent patterns, MCP overhead, and session continuity techniques.
-> **Deep dive:** See `spec/SESSION-THROUGHPUT.md` for worktrees, effort tuning, spec-driven development, hooks, prompt formatting, and batch API strategies.
+> **Deep dive:** See `spec/SESSION-THROUGHPUT.md` for worktrees, spec-driven development, prompt formatting, and batch API strategies.
+> **Deep dive:** See `spec/HOOKS.md` for hook lifecycle, matcher semantics, configuration locations, and automation examples.
 
 ## When to Use
 
@@ -91,7 +92,7 @@ Ranked by impact (highest first):
 **Scenario 3: Tuning effort for a mixed workload**
 > Plan: Set effort `max` for the architecture review (Opus), `high` for feature implementation (Sonnet), `low` for subagent exploration (Haiku). This cuts thinking tokens by ~40% vs. running everything at `high`.
 
-**Scenario 4: 60% through your 5-hour window with heavy tasks remaining**
+**Scenario 4: 60% through your ~5-hour window with heavy tasks remaining**
 > Action: Downshift remaining tasks — use Sonnet instead of Opus where possible. Delegate exploration to Haiku subagents. Defer non-critical work to the next window.
 
 ## Output Format

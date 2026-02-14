@@ -2,11 +2,16 @@
 
 Lateral strategies for maximizing completed work per session beyond model selection and context management.
 
+> **Related specs:** See `MODEL-SELECTION.md` for effort parameter tuning and model capability profiles. See `HOOKS.md` for automating session overhead with hooks.
+
 ## Git Worktrees for Parallel Sessions
 
-Run multiple Claude Code sessions simultaneously on the same repo without branch-switching conflicts.
+- Run multiple Claude Code sessions simultaneously on the same repo without branch-switching conflicts.
+- Search for installed skills for managing worktrees. ex. [/worktrunk](https://github.com/max-sixty/worktrunk)
 
 ### Setup
+
+> if no worktree skills installed
 
 ```bash
 # Create a worktree for a feature branch
@@ -28,40 +33,6 @@ cd ../myproject-feature && claude
 - **Lock files** — Build tool lock files (e.g., `node_modules`) are per-worktree; run `npm install` in each
 - **Cleanup** — Remove worktrees when done: `git worktree remove ../myproject-feature`
 
-## Effort Parameter Tuning
-
-Fine-tune reasoning depth per task to avoid overspending thinking tokens.
-
-### Task-Type Mapping
-
-| Task | Effort Level | Why |
-|------|-------------|-----|
-| Architecture decisions | `max` | Long-term consequences justify deep reasoning |
-| Complex debugging | `high` | Need thorough analysis but within normal bounds |
-| Feature implementation | `high` (default) | Standard depth handles most coding well |
-| Code review | `medium` | Pattern matching, not deep reasoning |
-| Boilerplate generation | `low` | Mechanical output, minimal thinking needed |
-| File exploration (subagent) | `low` | Search doesn't benefit from extended thinking |
-
-### Token Impact
-
-Effort directly controls thinking token volume, which is billed at output rates:
-
-| Effort | Typical Thinking Tokens | Opus Cost per Response |
-|--------|------------------------|----------------------|
-| `low` | 0-500 | ~$0.01 |
-| `medium` | 500-2K | ~$0.05 |
-| `high` | 2K-8K | ~$0.20 |
-| `max` | 8K-20K+ | ~$0.50+ |
-
-### Combined with Model Selection
-
-The most efficient strategy combines model choice and effort:
-
-- **Opus at `max`** — Reserve for 1-2 critical decisions per session
-- **Sonnet at `high`** — Default for implementation work
-- **Haiku at `low`** — Subagents and mechanical tasks
-
 ## Pre-Computation & Spec-Driven Development
 
 Front-load thinking outside Claude Code to reduce in-session token spend.
@@ -72,11 +43,15 @@ Instead of having Claude explore requirements interactively (high token cost), w
 
 ```markdown
 # Feature: User Authentication
+
 ## Requirements
-- JWT-based auth with refresh tokens
+
+- WebAuthn with passkeys
 - bcrypt password hashing
 - Rate limiting: 5 attempts per 15 minutes
+
 ## Files to modify
+
 - src/auth/middleware.ts
 - src/routes/auth.ts (new)
 - src/models/user.ts
@@ -98,54 +73,7 @@ Use `@file` references to inject context on demand rather than pasting content i
 - `@spec.md` — Load your spec document
 - Files load at their current state, not a cached version
 
-## Hooks for Deterministic Optimization
-
-Automate repetitive session overhead with Claude Code hooks.
-
-### High-Value Hook Patterns
-
-| Hook Type | Trigger | Example Use |
-|-----------|---------|-------------|
-| `SessionStart` | Every new session | Auto-load project context, set model preferences |
-| `PostToolUse` | After specific tools | Auto-format after file writes, auto-lint after edits |
-| `PreToolUse` | Before specific tools | Block writes to protected files, enforce naming conventions |
-| `Stop` | Before Claude responds | Validate output format, check for common mistakes |
-
-### SessionStart Auto-Context Example
-
-```json
-{
-  "hooks": {
-    "SessionStart": [{
-      "matcher": "",
-      "hooks": [{
-        "type": "command",
-        "command": "cat project-context.md"
-      }]
-    }]
-  }
-}
-```
-
-This automatically injects project context at session start — no manual `@file` needed.
-
-### PostToolUse Auto-Format Example
-
-```json
-{
-  "hooks": {
-    "PostToolUse": [{
-      "matcher": "Write|Edit",
-      "hooks": [{
-        "type": "command",
-        "command": "prettier --write $FILE_PATH 2>/dev/null || true"
-      }]
-    }]
-  }
-}
-```
-
-Runs Prettier after every file write — saves a separate formatting step.
+> **Deep dive:** See `HOOKS.md` for the full hook lifecycle, matcher semantics, configuration locations, and markdown-focused examples.
 
 ## Structured Prompt Formatting
 
@@ -160,6 +88,7 @@ Prose descriptions use 30-50% more tokens than equivalent bullet-point instructi
 
 **Efficient (bullets):**
 > Create POST `/api/register`:
+>
 > - Accept: `{ email, password }`
 > - Validate email format, password strength
 > - Hash password (bcrypt)

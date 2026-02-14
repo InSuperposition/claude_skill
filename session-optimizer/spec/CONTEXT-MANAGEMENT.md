@@ -60,12 +60,14 @@ Subagents via the `Task` tool run in isolated context windows. They process thei
 ### When to Use Subagents vs Direct Tools
 
 **Use subagents when:**
+
 - Reading multiple files to answer a question (Explore agent)
 - Searching across the codebase without knowing exact locations
 - Running a sequence of commands where intermediate output isn't needed
 - Task requires 3+ tool calls to complete
 
 **Use direct tools when:**
+
 - Reading a specific known file (use Read tool directly)
 - Running a single command (use Bash directly)
 - Making a targeted edit (use Edit directly)
@@ -74,6 +76,7 @@ Subagents via the `Task` tool run in isolated context windows. They process thei
 ### Subagent Pattern Example
 
 Instead of reading 10 files to understand a module:
+
 ```
 Direct approach: 10 file reads → ~50K tokens added to main context
 Subagent approach: Task(Explore) → ~500 token summary returned
@@ -182,6 +185,7 @@ Offload persistent state to files instead of keeping it in conversation history.
 ### Best Practice
 
 Update scratchpad files **before** running `/clear`. After clearing, start with:
+
 ```
 @plan.md @progress.md — I'm resuming work. What's next?
 ```
